@@ -53,7 +53,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outli
 .site-header { position: sticky; top: 0; z-index: 30; background: color-mix(in oklab, var(--background) 96%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(12px); }
 .header-inner { height: 86px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
-.brand img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.brand img { width: auto; height: 54px; aspect-ratio: 84 / 68; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #efe4d8; }
+.footer-logo { width: 150px; height: 150px; border-radius: 16px; object-fit: cover; border: 1px solid var(--ink-border); }
 .brand span { font-family: var(--font-display); font-weight: 800; font-size: 21px; letter-spacing: .03em; line-height: 1; }
 .brand small { display: block; margin-top: 5px; font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: .36em; color: var(--primary); }
 .desktop-nav { display: flex; gap: 32px; font-size: 14px; font-weight: 600; }
@@ -90,7 +91,7 @@ h1 em { display: inline-block; margin-top: 15px; font-size: 1.18em; letter-spaci
 .hero-media { position: relative; padding: 18px 14px 0 0; }
 .hero-media::before { content: ''; position: absolute; width: 170px; height: 170px; right: -34px; top: -28px; border-radius: 50%; background: var(--accent); }
 .hero-image-wrap { position: relative; z-index: 1; }
-.hero-image-wrap img { display: block; width: 100%; height: 520px; object-fit: cover; object-position: 56% center; border-radius: 180px 14px 14px 14px; box-shadow: var(--shadow); }
+.hero-image-wrap img { display: block; width: 100%; height: 520px; object-fit: cover; object-position: 22% center; border-radius: 180px 14px 14px 14px; box-shadow: var(--shadow); }
 .image-note { position: absolute; right: 12px; bottom: 12px; padding: 5px 8px; border-radius: 4px; background: var(--card); color: var(--muted-foreground); font-size: 10px; }
 .hero-caption { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; padding-right: 12px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .hero-caption span:last-child { color: var(--primary); }
@@ -187,7 +188,8 @@ h3 { font-family: var(--font-display); font-size: 26px; font-weight: 720; letter
   .topbar-inner > span { display: none; }
   .topbar-inner { justify-content: center; }
   .header-inner { height: 74px; }
-  .brand img { width: 41px; height: 41px; }
+  .brand img { height: 46px; }
+  .footer-logo { width: 120px; height: 120px; }
   .brand span { font-size: 19px; }
   .desktop-nav, .header-cta { display: none; }
   .mobile-menu { display: flex; }
@@ -262,3 +264,36 @@ h3 { font-family: var(--font-display); font-size: 26px; font-weight: 720; letter
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ===== Efeitos interativos (cursor, bolhas 3D, inclinação, aparecer ao rolar) ===== */
+.has-custom-cursor, .has-custom-cursor * { cursor: none !important; }
+.cursor-trail { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
+.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; border-radius: 50%; opacity: 0; transition: opacity .25s ease; will-change: transform; }
+.cursor-visible .cursor-dot, .cursor-visible .cursor-ring { opacity: 1; }
+.cursor-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--primary); }
+.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid color-mix(in oklab, var(--primary) 70%, transparent);
+  background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / .75), rgb(255 255 255 / 0) 34%), radial-gradient(circle, transparent 58%, rgb(140 190 255 / .22) 80%, rgb(220 160 255 / .25));
+  transition: opacity .25s ease, width .25s ease, height .25s ease, margin .25s ease, background-color .25s ease, border-color .25s ease; }
+.cursor-hover .cursor-ring { width: 62px; height: 62px; margin: -31px 0 0 -31px; border: 2px solid var(--accent); background: rgb(255 255 255 / .08); }
+.cursor-hover .cursor-dot { background: var(--accent); box-shadow: 0 0 0 2px var(--ink); }
+.cursor-down .cursor-ring { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+
+.hero { position: relative; isolation: isolate; }
+.hero > .container { position: relative; z-index: 1; }
+.hero-bubbles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+.hero-media.is-tilting { perspective: 1100px; }
+.hero-media.is-tilting .hero-image-wrap { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; will-change: transform; }
+.hero-media.is-tilting .hero-image-wrap img { box-shadow: calc(14px - var(--mx, 0) * 10px) calc(14px - var(--my, 0) * 10px) 0 var(--secondary), 0 30px 60px -30px oklch(.24 .07 257 / 35%); }
+.hero-media.is-tilting .image-note { transform: translateZ(40px); }
+.hero-media.is-tilting::before { transform: translate(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -18px)); }
+.hero-media.is-tilting .hero-caption { transform: translate(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 6px)); }
+.hero-image-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 180px 14px 14px 14px; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(circle at calc(50% + var(--mx, 0) * 50%) calc(50% + var(--my, 0) * 50%), rgb(255 255 255 / .28), transparent 55%); }
+.hero-media.is-tilting:hover .hero-image-wrap::after { opacity: 1; }
+
+.reveal-ready [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
+.reveal-ready .service-row[data-reveal].is-visible { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), background .2s ease, padding .2s ease; }
+
+@media (max-width: 540px) { .hero-image-wrap::after { border-radius: 120px 12px 12px 12px; } }

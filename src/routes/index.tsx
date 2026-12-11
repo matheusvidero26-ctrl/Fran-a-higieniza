@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { CustomCursor, HeroBubbles, useReveal, useTilt } from '../components/Effects';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,8 +15,10 @@ import {
   Sofa,
   X,
 } from 'lucide-react';
-import room from '../assets/living-room.asset.json';
-import logo from '../assets/franca-logo.asset.json';
+// Imagens ficam em /public: funcionam em qualquer hospedagem (Vercel, Netlify, Hostinger, local)
+const roomImage = '/images/sala-sofa.jpg';
+const logoIcon = '/images/franca-icone.jpg';
+const logoFull = '/images/franca-logo.jpg';
 
 const phone = '(11) 91397 1760';
 const instagram = 'https://www.instagram.com/francahigieniza/';
@@ -38,6 +41,7 @@ export const Route = createFileRoute('/')({
       { property: 'og:description', content: description },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary_large_image' },
+      { property: 'og:image', content: '/images/og-image.jpg' },
     ],
   }),
   component: Home,
@@ -90,7 +94,7 @@ const questions = [
 function Brand() {
   return (
     <a href="#inicio" className="brand" aria-label="França Higieniza, voltar ao início">
-      <img src={logo.url} alt="Logotipo França" />
+      <img src={logoIcon} alt="Logotipo França: Torre Eiffel e extratora" width={64} height={52} />
       <span>FRANÇA<small>HIGIENIZA</small></span>
     </a>
   );
@@ -101,9 +105,14 @@ function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const heroRef = useRef<HTMLElement>(null);
+  const mediaRef = useRef<HTMLDivElement>(null);
+  useTilt(mediaRef);
+  useReveal();
 
   return (
     <>
+      <CustomCursor />
       <div className="topbar">
         <div className="container topbar-inner">
           <span>Higienização profissional de estofados</span>
@@ -133,7 +142,8 @@ function Home() {
       </header>
 
       <main id="inicio" data-testid={ready ? 'site-pronto' : 'site-carregando'}>
-        <section className="hero">
+        <section className="hero" ref={heroRef}>
+          <HeroBubbles hostRef={heroRef} />
           <div className="container hero-grid">
             <div className="hero-copy">
               <p className="eyebrow">Limpeza que faz bem para a casa</p>
@@ -147,9 +157,9 @@ function Home() {
               </div>
               <p className="hero-note"><Camera size={18} /> Pode mandar uma foto do item no WhatsApp.</p>
             </div>
-            <div className="hero-media">
+            <div className="hero-media" ref={mediaRef}>
               <div className="hero-image-wrap">
-                <img src={room.url} alt="Sala com sofá claro e ambiente limpo, imagem ilustrativa" fetchPriority="high" />
+                <img src={roomImage} width={1400} height={900} alt="Sala com sofá claro e ambiente limpo, imagem ilustrativa" fetchPriority="high" />
                 <small className="image-note">Imagem ilustrativa</small>
               </div>
               <div className="hero-caption">
@@ -169,7 +179,7 @@ function Home() {
 
         <section id="servicos" className="services">
           <div className="container">
-            <div className="section-heading services-heading">
+            <div className="section-heading services-heading" data-reveal>
               <div>
                 <p className="kicker">Nossos serviços</p>
                 <h2>Cada peça pede<br />um <em>cuidado.</em></h2>
@@ -178,7 +188,7 @@ function Home() {
             </div>
             <div className="service-list">
               {services.map(({ icon: Icon, title: serviceTitle, subject, text, items }, index) => (
-                <article className="service-row" key={serviceTitle}>
+                <article className="service-row" key={serviceTitle} data-reveal style={{ transitionDelay: `${index * 90}ms` }}>
                   <span className="service-number">0{index + 1}</span>
                   <div className="service-name"><Icon size={34} strokeWidth={1.4} /><h3>{serviceTitle}</h3></div>
                   <div className="service-detail"><p>{text}</p><span>{items}</span></div>
@@ -191,11 +201,11 @@ function Home() {
 
         <section id="sobre" className="about">
           <div className="container about-grid">
-            <div className="about-heading">
+            <div className="about-heading" data-reveal>
               <p className="kicker kicker-light">Sobre a França</p>
               <h2>A sua casa tem história.<br /><em>A gente ajuda a cuidar dela.</em></h2>
             </div>
-            <div className="about-copy">
+            <div className="about-copy" data-reveal>
               <p>O sofá é lugar de descanso, conversa e encontro. O colchão acompanha suas noites. O tapete faz parte da rotina.</p>
               <p>É por isso que a França Higieniza trabalha com atenção ao ambiente e a cada detalhe, sem transformar o atendimento em algo complicado.</p>
               <a className="about-link" href={instagram} target="_blank" rel="noopener noreferrer"><Instagram size={20} /> Acompanhe no Instagram <ArrowUpRight size={18} /></a>
@@ -210,15 +220,15 @@ function Home() {
 
         <section id="funcionamento" className="process">
           <div className="container process-grid">
-            <div className="process-intro">
+            <div className="process-intro" data-reveal>
               <p className="kicker">Como funciona</p>
               <h2>Começa com<br /><em>uma foto.</em></h2>
               <p>Você mostra o que precisa e conversa com a gente. Simples assim.</p>
               <a className="button button-primary" href={whatsappFor('higienização e gostaria de enviar fotos')} target="_blank" rel="noopener noreferrer"><Camera size={20} /> Enviar fotos agora</a>
             </div>
             <ol className="process-list">
-              {steps.map((step) => (
-                <li key={step.n}>
+              {steps.map((step, i) => (
+                <li key={step.n} data-reveal style={{ transitionDelay: `${i * 110}ms` }}>
                   <span>{step.n}</span>
                   <div><h3>{step.title}</h3><p>{step.text}</p></div>
                 </li>
@@ -229,7 +239,7 @@ function Home() {
 
         <section id="duvidas" className="faq">
           <div className="container faq-grid">
-            <div className="section-heading">
+            <div className="section-heading" data-reveal>
               <p className="kicker">Dúvidas frequentes</p>
               <h2>Antes de chamar,<br /><em>a gente explica.</em></h2>
               <p>Se ainda faltar alguma informação, chame no WhatsApp.</p>
@@ -248,7 +258,7 @@ function Home() {
         </section>
 
         <section className="contact">
-          <div className="container contact-inner">
+          <div className="container contact-inner" data-reveal>
             <div>
               <p className="kicker">Vamos conversar?</p>
               <h2>Manda uma foto.<br /><em>A gente cuida do resto.</em></h2>
@@ -264,7 +274,7 @@ function Home() {
 
       <footer className="footer">
         <div className="container footer-inner">
-          <Brand />
+          <img className="footer-logo" src={logoFull} alt="França Limpeza e Higienização" width={160} height={160} loading="lazy" />
           <div className="footer-links">
             <a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> {phone}</a>
             <a href={instagram} target="_blank" rel="noopener noreferrer"><Instagram size={18} /> @francahigieniza</a>
